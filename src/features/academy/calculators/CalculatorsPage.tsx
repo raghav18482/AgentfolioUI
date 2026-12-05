@@ -4,12 +4,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PageMeta } from '@/components/layout/PageMeta'
 import { Tabs } from '@/components/ui/Tabs'
+import { useWebMcpTools } from '@/hooks/useWebMcpTools'
 import { EducationNotice } from '../EducationNotice'
 import { CALCULATORS, calculatorFrom, type CalculatorId } from './ids'
 import { GoalPlanner } from './GoalPlanner'
 import { InflationCalculator } from './InflationCalculator'
 import { PrepayVsInvest } from './PrepayVsInvest'
 import { SipVsLumpSum } from './SipVsLumpSum'
+import { CALCULATOR_TOOLS } from '../webmcpTools'
 
 const PANELS: Record<CalculatorId, ComponentType> = {
   goal: GoalPlanner,
@@ -24,6 +26,7 @@ export function CalculatorsPage() {
   const active = calculatorFrom(params.get('tool'))
   const Panel = PANELS[active]
   const current = CALCULATORS.find((c) => c.id === active)!
+  useWebMcpTools(CALCULATOR_TOOLS)
 
   return (
     <div className="mx-auto max-w-[1080px] space-y-8 px-4 py-8 sm:px-6">

@@ -16,6 +16,13 @@ import { onBrokerageRequired, onUnauthorized } from '@/api/client'
 import { sessionQueryKey } from '@/hooks/useSession'
 import { QUERY_SEED_ID, startedFromPrerender, type QuerySeed } from '@/lib/prerender'
 
+// WebMCP is an origin trial in Chrome: the token switches `document.modelContext` on for this origin.
+if (import.meta.env.VITE_WEBMCP_OT_TOKEN) {
+  document.head.append(
+    Object.assign(document.createElement('meta'), { httpEquiv: 'origin-trial', content: import.meta.env.VITE_WEBMCP_OT_TOKEN }),
+  )
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
