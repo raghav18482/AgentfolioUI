@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { SectorHeatmap } from './SectorHeatmap'
 import { SectorCard } from './SectorCard'
 import { fetchSectorOverview, fetchMarketBreadth } from '@/api/sectors'
+import { useWebMcpTools } from '@/hooks/useWebMcpTools'
 
 export function SectorsPage() {
   const overview = useQuery({
@@ -21,6 +22,23 @@ export function SectorsPage() {
   })
 
   const isLoading = overview.isLoading || breadth.isLoading
+
+  useWebMcpTools([
+    {
+      name: 'get_sector_overview',
+      description: 'The user’s portfolio by sector: weight, amount invested, holdings and the sector index’s performance.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: { readOnlyHint: true },
+      execute: () => fetchSectorOverview(),
+    },
+    {
+      name: 'get_market_breadth',
+      description: 'Market breadth: India VIX, 52-week highs and lows, sector heatmap and FII/DII flows.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: { readOnlyHint: true },
+      execute: () => fetchMarketBreadth(),
+    },
+  ])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">

@@ -10,12 +10,14 @@ import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { useHashTarget } from '@/hooks/useHashTarget'
+import { useWebMcpTools } from '@/hooks/useWebMcpTools'
 import { searchTerms } from '@/lib/academy/glossarySearch'
 import { SITE_URL } from '@/seo/routes'
 import { findTerm, lessonsForTerm, TERM_CATEGORIES, TERMS } from './content'
 import type { AcademyTerm, TermCategory } from './content/types'
 import { EducationNotice } from './EducationNotice'
 import { SourceList } from './SourceList'
+import { GLOSSARY_TOOL } from './webmcpTools'
 
 /** schema.org `DefinedTermSet`: every term, linked to its anchor on this page. */
 const GLOSSARY_JSON_LD = {
@@ -46,6 +48,7 @@ export function GlossaryPage() {
   const [category, setCategory] = useState(() => categoryFrom(params.get('category')))
   const results = useMemo(() => searchTerms(TERMS, query, category), [query, category])
   const targeted = useHashTarget(true)
+  useWebMcpTools([GLOSSARY_TOOL])
 
   function update(next: { q?: string; category?: TermCategory | null }) {
     const q = next.q ?? query

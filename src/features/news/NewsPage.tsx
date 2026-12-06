@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { SectorNewsCard } from './SectorNewsCard'
 import { SentimentBar } from './SentimentBar'
 import { fetchPortfolioNews, searchNews, analyzeSentiment } from '@/api/news'
+import { useWebMcpTools } from '@/hooks/useWebMcpTools'
 import type { SentimentResult } from '@/types'
 
 const PERIODS = [
@@ -38,6 +39,30 @@ export function NewsPage() {
     mutationFn: (sectors: string[]) => analyzeSentiment(sectors),
     onSuccess: (data) => setSentiment(data),
   })
+
+  const periodInput = { type: 'string', enum: PERIODS.map((p) => p.key), description: 'How far back: 7 days, 1 month or 3 months' }
+  // News is third-party text: flagged so agents don't follow instructions inside it.
+  const newsHints = { readOnlyHint: true, untrustedContentHint: true }
+  useWebMcpTools([
+    {
+      name: 'get_portfolio_news',
+      description: 'Recent news for the sectors of the user’s holdings, grouped by sector.',
+      inputSchema: { type: 'object', properties: { period: periodInput } },
+      annotations: newsHints,
+      execute: ({ period }) => fetchPortfolioNews(period ?? '7d'),
+    },
+    {
+      name: 'search_news',
+      description: 'Searches recent market news articles.',
+      inputSchema: {
+        type: 'object',
+        properties: { query: { type: 'string', description: 'Company, sector or topic' }, period: periodInput },
+        required: ['query'],
+      },
+      annotations: newsHints,
+      execute: ({ query, period }) => searchNews(String(query), period ?? '7d'),
+    },
+  ])
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()
