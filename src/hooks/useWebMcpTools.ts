@@ -1,6 +1,18 @@
 import { useEffect, useRef } from 'react'
 
 /**
+ * Runs a tool, turning a failure into `{ error }`: Chrome reports a thrown error
+ * to the agent only as "Tool execution failed", hiding the reason.
+ */
+export async function runTool(tool: ModelContextTool, input: Record<string, any>) {
+  try {
+    return await tool.execute(input)
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/**
  * Exposes `tools` to in-browser AI agents (WebMCP) while the calling component
  * is mounted and `enabled`; a no-op in browsers without `document.modelContext`.
  *
@@ -20,7 +32,7 @@ export function useWebMcpTools(tools: ModelContextTool[], enabled = true) {
     const registered = Promise.allSettled(
       latest.current.map(async (tool) =>
         modelContext.registerTool(
-          { ...tool, execute: (input) => latest.current.find((t) => t.name === tool.name)!.execute(input) },
+          { ...tool, execute: (input) => runTool(latest.current.find((t) => t.name === tool.name)!, input) },
           { signal: controller.signal },
         ),
       ),
