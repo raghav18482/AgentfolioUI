@@ -8,7 +8,18 @@ describe('WebMCP academy tools', () => {
     const out = tool('plan_goal').execute({ costToday: 2000000, years: 12, inflationPct: 8, savedSoFar: 300000, returnPct: 10 }) as {
       monthlyNeeded: number
     }
-    expect(out.monthlyNeeded).toBeGreaterThan(0)
+    expect(out.monthlyNeeded).toBe(15149)
+  })
+
+  it('rounds amounts to whole rupees but keeps decimals on percentages', () => {
+    const out = tool('project_inflation').execute({ amount: 100000, years: 10, inflationPct: 6, returnPct: 9 }) as {
+      futureCost: number
+      realReturnPct: number
+      nominalByYear: number[]
+    }
+    expect(Number.isInteger(out.futureCost)).toBe(true)
+    expect(out.nominalByYear.every(Number.isInteger)).toBe(true)
+    expect(out.realReturnPct).toBe(2.83) // 1.09 / 1.06 − 1
   })
 
   it('returns field errors instead of throwing on bad or missing input', () => {

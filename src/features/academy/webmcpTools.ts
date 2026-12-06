@@ -4,11 +4,21 @@ import { TERM_CATEGORIES, TERMS } from './content'
 
 const RATE = 'Annual percentage, e.g. 8 for 8%'
 
+/** Whole rupees for agents, as the page shows them; `…Pct` fields keep 2 decimals. */
+function rounded(result: object) {
+  return Object.fromEntries(
+    Object.entries(result).map(([key, value]) => {
+      const round = (n: number) => (key.endsWith('Pct') ? Math.round(n * 100) / 100 : Math.round(n))
+      return [key, Array.isArray(value) ? value.map(round) : typeof value === 'number' ? round(value) : value]
+    }),
+  )
+}
+
 /**
  * A WebMCP tool over one of the Academy calculators. Agents send numbers; the
  * calculators take the strings a form would, and validate them the same way.
  */
-function calculatorTool<K extends string, R>(
+function calculatorTool<K extends string, R extends object>(
   name: string,
   description: string,
   fields: Record<K, string>,
@@ -31,7 +41,7 @@ function calculatorTool<K extends string, R>(
     execute(input) {
       const strings = Object.fromEntries(keys.map((k) => [k, input?.[k] == null ? '' : String(input[k])]))
       const out = run(strings as Record<K, string>)
-      return out.ok ? out.result : { errors: out.errors }
+      return out.ok ? rounded(out.result) : { errors: out.errors }
     },
   }
 }
