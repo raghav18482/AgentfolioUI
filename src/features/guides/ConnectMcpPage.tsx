@@ -25,6 +25,7 @@ const MCP_TOOLS: Array<[string, string]> = [
   ['get_profile', 'Account profile'],
   ['search_scrip / get_ltp / get_market_depth', 'Find instruments, last price, order-book depth'],
   ['get_candle_data / get_stock_history', 'Historical OHLC data'],
+  ['get_holdings_performance', 'Price change of every holding over a period'],
   ['calculate_pnl', 'P&L for one symbol'],
   ['predict_price_direction', 'Technical-signal outlook (not advice)'],
 ]
